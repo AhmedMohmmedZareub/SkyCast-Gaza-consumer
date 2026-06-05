@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق حالة الطقس - التكليف الثاني</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            background: linear-gradient(to right, #ece9e6, #ffffff);
+            padding: 50px;
+            margin: 0;
+        }
+        .weather-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: inline-block;
+            max-width: 400px;
+            width: 100%;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 24px;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+        .info-group {
+            border-top: 1px solid #eee;
+            padding: 15px 0;
+            text-align: right;
+        }
+        p {
+            font-size: 18px;
+            color: #34495e;
+            margin: 5px 0;
+        }
+        .value {
+            font-weight: bold;
+            color: #2980b9;
+            float: left;
+        }
+        .error-msg {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="weather-card">
+        <h1>بيانات الطقس الحية (API)</h1>
+        <div class="subtitle">التكليف الثاني الفردي - جامعة الإسراء</div>
+        
+        <div id="weather-display">
+            <p style="color: #7f8c8d;">جاري جلب البيانات الحية من السيرفر السحابي...</p>
+        </div>
+    </div>
+
+    <script>
+        // رابط الـ API البديل والسريع والمفتوح تماماً لطقس غزة
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=31.5&longitude=34.46&current_weather=true';
+
+        // استدعاء الخدمة السحابية باستخدام Fetch API
+        fetch(url)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('فشل في الاتصال بالـ API');
+                }
+                return response.json();
+            })
+            .then(data => {
+                // استخراج البيانات المباشرة
+                const temp = data.current_weather.temperature;
+                const windSpeed = data.current_weather.windspeed;
+                const weatherCode = data.current_weather.weathercode;
+                
+                // تحويل كود الطقس لنص مفهوم
+                let description = "صافي ومستقر";
+                if(weatherCode > 0) description = "غائم جزئياً أو أمطار";
+
+                // حقن البيانات وعرضها داخل واجهة المستخدم
+                document.getElementById('weather-display').innerHTML = `
+                    <div class="info-group">
+                        <p>المدينة المستهدفة: <span class="value">غزة (Gaza)</span></p>
+                    </div>
+                    <div class="info-group">
+                        <p>درجة الحرارة الحالية: <span class="value">${temp} °C</span></p>
+                    </div>
+                    <div class="info-group">
+                        <p>سرعة الرياح الحالية: <span class="value">${windSpeed} كم/س</span></p>
+                    </div>
+                    <div class="info-group">
+                        <p>حالة الطقس العامة: <span class="value">${description}</span></p>
+                    </div>
+                `;
+            })
+            .catch(error => {
+                console.error('حدث خطأ:', error);
+                document.getElementById('weather-display').innerHTML = `
+                    <p class="error-msg">فشل الاتصال بالخدمة السحابية للطقس.</p>
+                    <p style="font-size: 14px; color: #7f8c8d;">تأكد من تحديث الصفحة بشكل كامل.</p>
+                `;
+            });
+    </script>
+</body>
+</html>
